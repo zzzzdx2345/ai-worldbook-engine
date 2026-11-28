@@ -78,9 +78,22 @@ python mobile_server.py --engine ollama --port 8090 --data ./data \
 ```
 mobile_server.py      # 服务端：书库隔离、记忆检索、鉴权、静态托管
 app/                  # PWA：连接页、书库选择、聊天界面、世界书编辑器
+offline/              # 零依赖内核：Entry / build_lore / build_system + 11 条测试
 data/books/玄渊大陆/   # 示例书库：角色卡 + 世界书
 docs/                 # 注入管线与世界书结构说明
 ```
+
+## 离线内核
+
+`offline/worldbook_agent.py` 是把注入管线抽出来的纯函数版本：无 DOM、无网络、零依赖，可在 Kaggle Notebook（kernel 不能联网）里直接跑。
+
+```bash
+cd offline
+python -m unittest -v test_worldbook_agent.py   # 11 passed
+python demo.py                                  # 打印一次完整装配的 prompt
+```
+
+支持 `position` 分段（`before` 放世界法则、`after` 放眼下事实）、`depth` 分层、`probability` 概率触发。详见 [`offline/README.md`](offline/README.md)。
 
 ## 已知限制
 
