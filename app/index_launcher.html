@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI 酒馆 · 一键启动</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;color:#fff}
+.container{width:100%;max-width:400px;background:rgba(255,255,255,.15);backdrop-filter:blur(10px);border-radius:20px;padding:24px;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+h1{font-size:22px;text-align:center;margin-bottom:8px}
+.subtitle{text-align:center;font-size:13px;opacity:.9;margin-bottom:24px}
+.step{background:rgba(255,255,255,.1);border-radius:12px;padding:14px;margin-bottom:12px;transition:all .3s}
+.step.active{background:rgba(255,255,255,.25);box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.step.done{background:rgba(74,222,128,.2)}
+.step-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.step-num{width:28px;height:28px;border-radius:50%;background:#fff;color:#667eea;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step.done .step-num{background:#4ade80;color:#fff}
+.step-title{font-size:15px;font-weight:600;flex:1}
+.step-status{font-size:12px;opacity:.8}
+.step-desc{font-size:12px;opacity:.85;line-height:1.6;margin-bottom:10px}
+.btn{display:inline-block;width:100%;padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;text-align:center;text-decoration:none;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:#fff;color:#667eea}
+.btn-secondary{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn-success{background:#4ade80;color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.status-check{font-size:12px;padding:6px 10px;border-radius:6px;display:inline-block;margin-top:6px}
+.status-check.ok{background:rgba(74,222,128,.3);color:#fff}
+.status-check.fail{background:rgba(239,68,68,.3);color:#fff}
+.status-check.checking{background:rgba(251,191,36,.3);color:#fff}
+.divider{height:1px;background:rgba(255,255,255,.2);margin:16px 0}
+.tips{font-size:11px;opacity:.75;line-height:1.6;margin-top:16px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.pulse{animation:pulse 1.5s infinite}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🍶 AI 酒馆</h1>
+  <p class="subtitle">一键启动 · 本地离线 · 隐私安全</p>
+
+  <!-- 步骤1：安装 MLLM -->
+  <div class="step active" id="step1">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div class="step-title">安装 MLLM</div>
+      <div class="step-status" id="status1">需要安装</div>
+    </div>
+    <div class="step-desc">MLLM 是一个安卓 App，用来在手机上跑 AI 模型。只需要安装一次。</div>
+    <div id="step1Content">
+      <div class="status-check fail">⚠️ MLLM 需要手动安装（网页无法自动安装 App）</div>
+      <div style="margin-top:10px">
+        <a href="https://github.com/chenmingxiang110/MLLM/releases" target="_blank" class="btn btn-primary">📥 下载 MLLM APK</a>
+      </div>
+      <div style="margin-top:8px">
+        <button class="btn btn-secondary" onclick="markStep1Done()">✅ 我已安装 MLLM</button>
+      </div>
+      <div style="margin-top:8px;font-size:11px;opacity:.8">
+        也可以在 F-Droid 或应用商店搜索 "MLLM" 下载
+      </div>
+    </div>
+  </div>
+
+  <!-- 步骤2：选择模型 -->
+  <div class="step" id="step2">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div class="step-title">选择并加载模型</div>
+      <div class="step-status" id="status2">等待</div>
+    </div>
+    <div class="step-desc">打开 MLLM，选择你的 GGUF 模型文件，点击启动。模型会在后台运行。</div>
+    <div id="step2Content">
+      <button class="btn btn-secondary" onclick="openMLLM()">📱 打开 MLLM</button>
+      <div style="margin-top:8px">
+        <div class="status-check" id="apiStatus">等待检测 API...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 步骤3：开始聊天 -->
+  <div class="step" id="step3">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div class="step-title">开始聊天</div>
+      <div class="step-status" id="status3">等待</div>
+    </div>
+    <div class="step-desc">一切就绪！点击下面的按钮进入 AI 酒馆。</div>
+    <div id="step3Content">
+      <button class="btn btn-primary" id="startBtn" disabled onclick="startChat()">🚀 进入 AI 酒馆</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="tips">
+    💡 <b>提示：</b><br>
+    • MLLM 和模型只需要设置一次，以后直接打开本页面就能用<br>
+    • 所有数据都在本地，不会上传到云端<br>
+    • 建议用 Q4 量化模型，速度和质量平衡<br>
+    • 如果遇到问题，刷新页面重新检测
+  </div>
+</div>
+
+<script>
+let apiReady = false;
+let checkInterval = null;
+
+window.onload = function(){
+  // 页面加载后，步骤1已经是激活状态
+};
+
+function markStep1Done(){
+  document.getElementById('step1').classList.remove('active');
+  document.getElementById('step1').classList.add('done');
+  document.getElementById('status1').textContent = '已完成';
+  document.getElementById('step2').classList.add('active');
+  document.getElementById('status2').textContent = '进行中';
+  startApiCheck();
+}
+
+function openMLLM(){
+  window.location.href = 'intent://#Intent;package=com.mllm.android;end';
+  setTimeout(()=>{
+    alert('请手动打开 MLLM App，选择模型并点击启动');
+  }, 1000);
+}
+
+function startApiCheck(){
+  checkApi();
+  checkInterval = setInterval(checkApi, 3000);
+}
+
+function checkApi(){
+  const apiStatus = document.getElementById('apiStatus');
+  apiStatus.className = 'status-check checking pulse';
+  apiStatus.textContent = '🔍 正在检测 MLLM API...';
+  
+  fetch('http://127.0.0.1:8080/v1/models')
+    .then(res => {
+      if(res.ok) return res.json();
+      throw new Error('API not ready');
+    })
+    .then(data => {
+      apiReady = true;
+      apiStatus.className = 'status-check ok';
+      const models = data.data || [];
+      const modelNames = models.map(m=>m.id).join(', ') || 'default';
+      apiStatus.textContent = `✅ API 已连接！模型：${modelNames}`;
+      
+      document.getElementById('step2').classList.remove('active');
+      document.getElementById('step2').classList.add('done');
+      document.getElementById('status2').textContent = '已完成';
+      
+      document.getElementById('step3').classList.add('active');
+      document.getElementById('status3').textContent = '就绪';
+      document.getElementById('startBtn').disabled = false;
+      
+      if(checkInterval){
+        clearInterval(checkInterval);
+        checkInterval = null;
+      }
+    })
+    .catch(() => {
+      apiStatus.className = 'status-check fail';
+      apiStatus.textContent = '❌ 未检测到 API，请确认 MLLM 已启动';
+    });
+}
+
+function startChat(){
+  window.location.href = 'index_mini.html';
+}
+</script>
+</body>
+</html>

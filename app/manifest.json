@@ -1,0 +1,19 @@
+{
+  "name": "AI 酒馆 · 移动版",
+  "short_name": "AI酒馆",
+  "description": "本机离线或连电脑的沉浸式 AI 角色扮演",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

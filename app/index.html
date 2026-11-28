@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0d0f14">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg">
+<title>AI 酒馆 · 移动版</title>
+<style>
+:root{
+  --bg:#f4f6f9; --panel:#ffffff; --panel2:#fafbfc;
+  --border:#e6e9ef; --border2:#eef1f6;
+  --text:#1f2430; --muted:#8b90a0; --faint:#b6bcc9;
+  --primary:#3b82f6; --primary-d:#2563eb; --primary-soft:#eaf2fe;
+  --user:#dbe9ff; --ok:#16a34a; --warn:#e08a1e; --danger:#e0524d;
+  --think:#f1f4f9; --shadow:0 1px 3px rgba(20,30,60,.06),0 4px 16px rgba(20,30,60,.05);
+  --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:14px;color:var(--text)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#d4d9e3;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+.hide{display:none!important}
+
+/* ============ 连接页 ============ */
+#setupView{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#0d0f14,#161d2b 60%,#0d0f14);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow-y:auto;color:#eef1f6}
+.setup-card{width:100%;max-width:420px}
+.setup-logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#36d1c4,#3a86ff);
+  display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:#0b0e14;margin:0 auto 14px}
+.setup-card h1{text-align:center;font-size:22px;margin:0 0 6px}
+.setup-card .sub{text-align:center;color:#9aa4b8;font-size:13px;margin-bottom:22px}
+.mode-row{display:flex;gap:10px;margin-bottom:18px}
+.mode-btn{flex:1;padding:13px 8px;border-radius:13px;border:1px solid #2a3448;background:#1a2233;color:#c7cfdd;font-size:14px;font-weight:600}
+.mode-btn.active{background:#2b3a55;border-color:#4aa8ff;color:#fff}
+.sfld{margin-bottom:13px}
+.sfld label{display:block;font-size:12px;color:#9aa4b8;margin-bottom:6px}
+.sfld input{width:100%;padding:12px 13px;border-radius:11px;border:1px solid #2a3448;background:#141a28;color:#eef1f6;outline:none}
+.sfld input:focus{border-color:#3a86ff}
+.scan-btn{width:100%;padding:12px;border-radius:11px;border:1px dashed #3a86ff;color:#7eb3ff;background:#16233a;font-size:14px;font-weight:600;margin-bottom:16px}
+.go-btn{width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,#36d1c4,#3a86ff);color:#0b0e14;font-size:16px;font-weight:700}
+.setup-tip{text-align:center;color:#6b7590;font-size:12px;margin-top:16px;line-height:1.7}
+
+/* 本地模式引导 */
+.local-guide{background:rgba(255,255,255,.06);border:1px solid #2a3448;border-radius:12px;padding:14px;margin-bottom:16px}
+.local-guide.hide{display:none}
+.guide-title{font-size:13px;font-weight:600;color:#7eb3ff;margin-bottom:10px}
+.guide-step{display:flex;gap:10px;margin-bottom:8px;font-size:12px;color:#c7cfdd;line-height:1.6}
+.step-num{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:#2b3a55;color:#7eb3ff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.code-block{display:inline-block;background:#0d1117;border:1px solid #2a3448;border-radius:6px;padding:4px 8px;font-family:monospace;font-size:11px;color:#7ee787;margin-top:2px}
+.guide-tip{font-size:11px;color:#fbbf24;margin-top:8px;padding-top:8px;border-top:1px solid #2a3448}
+
+/* 扫码遮罩 */
+#scanMask{position:fixed;inset:0;z-index:110;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center}
+#scanMask.show{display:flex}
+#scanMask video{width:100%;max-height:70vh;object-fit:cover;background:#000}
+#scanMask .cancel{margin-top:18px;color:#fff;background:#2b3245;padding:10px 26px;border-radius:11px;font-size:15px}
+
+/* ============ 书籍选择页 ============ */
+#bookSelectView{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;align-items:center;overflow-y:auto}
+#bookSelectView.hide{display:none}
+.book-page{width:100%;max-width:480px;padding:32px 20px 40px}
+.book-head{text-align:center;margin-bottom:24px}
+.book-logo{font-size:48px;margin-bottom:8px}
+.book-head h1{font-size:24px;margin:0 0 6px;color:var(--text)}
+.book-sub{font-size:13px;color:var(--muted);margin:0}
+.book-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.book-card{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--panel);border:1px solid var(--border);border-radius:14px;cursor:pointer;transition:all .2s}
+.book-card:hover{border-color:var(--primary);box-shadow:var(--shadow)}
+.book-card.active{border-color:var(--primary);background:var(--primary-soft)}
+.book-icon{font-size:28px;flex-shrink:0}
+.book-info{flex:1;min-width:0}
+.book-name{font-size:15px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-desc{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-del{flex-shrink:0;width:28px;height:28px;border-radius:8px;background:var(--panel2);color:var(--muted);font-size:14px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border)}
+.book-del:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.book-edit{flex-shrink:0;width:28px;height:28px;border-radius:8px;background:var(--panel2);color:var(--muted);font-size:14px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);margin-right:4px}
+.book-edit:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* AI扩增 */
+.expand-tabs{display:flex;gap:8px;margin-bottom:16px}
+.expand-tab{flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--muted);font-size:14px;font-weight:600}
+.expand-tab.active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.expand-result-item{padding:10px 12px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
+.expand-result-item .er-key{font-weight:600;color:var(--primary);font-size:13px;margin-bottom:4px}
+.expand-result-item .er-content{font-size:13px;color:var(--text);line-height:1.6}
+.expand-result-item textarea{width:100%;margin-top:6px;padding:8px;border:1px solid var(--border);border-radius:8px;font-size:13px;resize:vertical}
+.book-create-btn{width:100%;padding:14px;border-radius:13px;border:2px dashed var(--border);background:var(--panel);color:var(--primary);font-size:15px;font-weight:600}
+.book-create-btn:hover{border-color:var(--primary);background:var(--primary-soft)}
+
+/* 侧边栏书籍切换 */
+.side-book{padding:10px 12px;margin:8px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);cursor:pointer;display:flex;align-items:center;gap:8px}
+.side-book:hover{border-color:var(--primary)}
+.side-book .bk-icon{font-size:16px}
+.side-book .bk-name{font-size:13px;font-weight:600;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-book .bk-switch{font-size:11px;color:var(--primary)}
+
+/* ============ 主界面 ============ */
+.app{display:flex;height:100vh;height:100dvh}
+.sidebar{width:272px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;transition:transform .25s ease;z-index:30}
+.side-head{padding:16px 16px 12px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border2)}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#4aa8ff,#3b82f6);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;flex-shrink:0}
+.side-head .t{font-weight:700;font-size:16px;letter-spacing:.5px}
+.side-head .s{font-size:11px;color:var(--muted)}
+.side-sec{padding:12px 12px 6px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.side-label{font-size:11px;color:var(--muted);padding:0 6px;display:flex;justify-content:space-between;align-items:center}
+.side-label .add{color:var(--primary);font-size:16px;line-height:1;padding:2px 6px;border-radius:6px}
+.char-card{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:11px;cursor:pointer;border:1px solid transparent}
+.char-card:hover{background:var(--panel2)}
+.char-card.active{background:var(--primary-soft);border-color:#d3e4fd}
+.ava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#c9d8f5,#a9c6f5);
+  display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;overflow:hidden;color:#3a5a99;font-weight:600}
+.ava img{width:100%;height:100%;object-fit:cover}
+.char-card .n{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.char-card .d{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-foot{margin-top:auto;border-top:1px solid var(--border2);padding:8px;display:flex;gap:6px;flex-wrap:wrap}
+.ghost{flex:1;min-width:64px;padding:8px;border-radius:10px;font-size:12.5px;color:var(--muted);background:var(--panel2);border:1px solid var(--border)}
+.ghost:hover{background:#f0f3f8;color:var(--text)}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:56px;background:var(--panel);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;padding:0 14px;flex-shrink:0}
+.hamb{display:none;font-size:20px;color:var(--muted);padding:4px 8px}
+.tb-char{display:flex;align-items:center;gap:9px;min-width:0}
+.tb-char .ava{width:34px;height:34px;font-size:15px}
+.tb-char .info{min-width:0}
+.tb-char .nm{font-weight:700;font-size:14.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-char .st{font-size:11px;color:var(--ok);display:flex;align-items:center;gap:4px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+.dot.off{background:var(--faint)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.sel{padding:7px 10px;border:1px solid var(--border);border-radius:10px;background:var(--panel);font-size:13px;max-width:150px}
+.tb-icon{width:36px;height:36px;border-radius:10px;background:var(--panel2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--muted)}
+.tb-icon:hover{background:#eef2f8;color:var(--text)}
+
+.feed{flex:1;overflow-y:auto;padding:20px 0}
+.feed-inner{max-width:760px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;gap:16px}
+.msg{display:flex;gap:10px;align-items:flex-start}
+.msg .ava{width:34px;height:34px;font-size:14px}
+.msg .col{min-width:0;max-width:calc(100% - 50px)}
+.msg .who{font-size:12px;color:var(--muted);margin-bottom:3px;font-weight:600}
+.bubble{background:var(--panel);border:1px solid var(--border);border-radius:4px 14px 14px 14px;
+  padding:11px 14px;box-shadow:var(--shadow);white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.msg.user{flex-direction:row-reverse}
+.msg.user .col{display:flex;flex-direction:column;align-items:flex-end}
+.msg.user .who{display:none}
+.msg.user .bubble{background:var(--user);border-color:#cfe1ff;border-radius:14px 4px 14px 14px}
+.think{background:var(--think);border:1px solid var(--border2);border-radius:10px;margin-bottom:7px;overflow:hidden;font-size:13px}
+.think summary{padding:7px 11px;color:var(--muted);cursor:pointer;list-style:none;display:flex;gap:6px;align-items:center}
+.think summary::before{content:"◷";font-size:12px}
+.think .tx{padding:0 12px 9px;color:#5b6273;white-space:pre-wrap}
+.meta{font-size:11px;color:var(--faint);margin-top:5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.meta button{color:var(--faint);font-size:11px;padding:1px 5px;border-radius:5px}
+.meta button:hover{color:var(--primary);background:var(--primary-soft)}
+.caret{display:inline-block;width:8px;height:16px;background:var(--primary);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(2) infinite;border-radius:1px}
+@keyframes blink{50%{opacity:0}}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:420px;padding:28px}
+.empty .big{font-size:46px;margin-bottom:12px}
+.empty h3{color:var(--text);margin:0 0 8px;font-weight:700}
+.empty p{font-size:13.5px;margin:4px 0}
+.empty .go{margin-top:16px;background:var(--primary);color:#fff;padding:10px 22px;border-radius:11px;font-size:14px;font-weight:600}
+
+.composer{background:var(--panel);border-top:1px solid var(--border);padding:12px 16px calc(14px + env(safe-area-inset-bottom));flex-shrink:0}
+.comp-inner{max-width:760px;margin:0 auto}
+.comp-box{border:1px solid var(--border);border-radius:14px;background:var(--panel2);padding:9px 10px 8px;transition:border-color .15s}
+.comp-box:focus-within{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px var(--primary-soft)}
+.comp-box textarea{width:100%;border:none;outline:none;background:transparent;resize:none;max-height:160px;min-height:26px;line-height:1.55;padding:2px 4px}
+.comp-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.tag-mini{font-size:11px;color:var(--muted);background:#eef1f6;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.send{margin-left:auto;background:var(--primary);color:#fff;padding:8px 20px;border-radius:10px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.send.stop{background:var(--danger)}
+.send:disabled{opacity:.5;cursor:not-allowed}
+
+/* ============ 模态 ============ */
+.mask{position:fixed;inset:0;background:rgba(30,40,60,.38);backdrop-filter:blur(2px);
+  display:none;align-items:center;justify-content:center;z-index:60;padding:18px}
+.mask.show{display:flex}
+.modal{background:var(--panel);border-radius:18px;width:680px;max-width:100%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 12px 48px rgba(20,30,60,.22);overflow:hidden}
+.modal.wide{width:860px}
+.m-head{padding:16px 20px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:10px}
+.m-head h3{margin:0;font-size:16px;font-weight:700}
+.m-head .x{margin-left:auto;font-size:20px;color:var(--muted);width:32px;height:32px;border-radius:9px}
+.m-body{padding:18px 20px;overflow-y:auto}
+.m-foot{padding:13px 20px;border-top:1px solid var(--border2);display:flex;gap:10px;justify-content:flex-end}
+.btn{padding:9px 18px;border-radius:10px;font-size:14px;font-weight:600}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.ghost2{background:var(--panel2);border:1px solid var(--border);color:var(--text)}
+.btn.danger{background:#fdecec;color:var(--danger)}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.fld input[type=text],.fld textarea,.fld select{width:100%;border:1px solid var(--border);border-radius:10px;padding:9px 11px;background:var(--panel2);outline:none}
+.fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--primary);background:#fff}
+.fld textarea{resize:vertical;line-height:1.55}
+.fld .hint{font-size:11.5px;color:var(--faint);margin-top:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ava-edit{display:flex;align-items:center;gap:14px}
+.ava-edit .ava{width:58px;height:58px;font-size:26px}
+.ava-edit button{font-size:12.5px;color:var(--primary);border:1px dashed var(--primary);padding:7px 14px;border-radius:10px;background:var(--primary-soft)}
+
+.lore-item{border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.lore-head{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--panel2)}
+.lore-head input{flex:1;border:none;background:transparent;outline:none;font-weight:600}
+.switch{position:relative;width:38px;height:22px;flex-shrink:0}
+.switch input{display:none}
+.switch i{position:absolute;inset:0;background:#d3d8e2;border-radius:22px;transition:.2s}
+.switch i::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked + i{background:var(--primary)}
+.switch input:checked + i::after{transform:translateX(16px)}
+.lore-body{padding:10px 12px;display:none;flex-direction:column;gap:8px}
+.lore-item.open .lore-body{display:flex}
+.lore-body textarea{width:100%;border:1px solid var(--border);border-radius:9px;padding:8px 10px;background:var(--panel2);outline:none;min-height:70px;resize:vertical}
+.lore-mini{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.lore-del{color:var(--danger);font-size:12px;padding:4px 8px;border-radius:7px}
+.lore-del:hover{background:#fdecec}
+.add-line{width:100%;padding:10px;border:1px dashed #c3ccde;border-radius:11px;color:var(--primary);font-size:13.5px;background:var(--primary-soft)}
+
+.slider-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.slider-row label{width:90px;font-size:13px;color:var(--muted);flex-shrink:0}
+.slider-row input[type=range]{flex:1;accent-color:var(--primary)}
+.slider-row .val{width:52px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border2)}
+.toggle-row span{font-size:14px}
+
+/* 连接二维码 */
+.qr-wrap{text-align:center;padding:8px 0}
+.qr-wrap svg{max-width:100%;height:auto;border:8px solid #fff;border-radius:12px;box-shadow:var(--shadow)}
+.qr-url{font-size:12px;color:var(--muted);word-break:break-all;margin-top:12px;background:var(--panel2);padding:8px 10px;border-radius:9px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#2b3245;color:#fff;
+  padding:10px 20px;border-radius:11px;font-size:13.5px;opacity:0;transition:.25s;z-index:99;pointer-events:none;box-shadow:var(--shadow);max-width:88vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:860px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);box-shadow:4px 0 24px rgba(0,0,0,.12)}
+  .sidebar.open{transform:translateX(0)}
+  .hamb{display:block}
+  .sel{max-width:100px}
+  .row2{grid-template-columns:1fr}
+  .mask{padding:0}
+  .modal{max-height:100vh;height:100%;border-radius:0}
+  .tag-mini{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 连接页 ============ -->
+<div id="setupView">
+  <div class="setup-card">
+    <div class="setup-logo">酒</div>
+    <h1>AI 酒馆 · 移动版</h1>
+    <div class="sub">本机离线跑模型 · 或扫码连电脑</div>
+    <div class="mode-row">
+      <button class="mode-btn active" id="modeLocal" onclick="setMode('local')">📱 本机模式<br><small style="font-weight:400">模型跑在手机上</small></button>
+      <button class="mode-btn" id="modeRemote" onclick="setMode('remote')">🖥️ 连电脑<br><small style="font-weight:400">手机远程操作</small></button>
+    </div>
+    <div id="localGuide" class="local-guide">
+      <div class="guide-title">📱 手机离线模式使用步骤</div>
+      <div class="guide-step"><span class="step-num">1</span><div>手机安装 <b>Termux</b>（从 F-Droid 下载，不要用 Google Play 版）</div></div>
+      <div class="guide-step"><span class="step-num">2</span><div>把模型文件（.gguf）放到手机 <b>Download</b> 目录，或在 Termux 里运行下载脚本</div></div>
+      <div class="guide-step"><span class="step-num">3</span><div>Termux 里运行安装脚本（一次性）：<br><code class="code-block">cd ~/AI-Tavern-Mobile/on-device &amp;&amp; bash install.sh</code></div></div>
+      <div class="guide-step"><span class="step-num">4</span><div>运行启动器，选择模型：<br><code class="code-block">cd ~/AI-Tavern-Mobile/on-device &amp;&amp; ./start.sh</code></div></div>
+      <div class="guide-step"><span class="step-num">5</span><div>启动后点下面「连接」按钮即可进入</div></div>
+      <div class="guide-tip">💡 启动器会自动扫描 Download 和 models 目录里的模型，选择后自动启动服务</div>
+    </div>
+    <button class="scan-btn" id="scanBtn" onclick="scanQR()">📷 扫码连接电脑</button>
+    <div class="sfld"><label>服务地址</label><input type="text" id="connUrl" placeholder="http://192.168.x.x:8090"></div>
+    <div class="sfld"><label>访问密码（未设置密码可留空）</label><input type="password" id="connPwd" placeholder="密码"></div>
+    <button class="go-btn" id="connBtn" onclick="doConnect()">连接</button>
+    <div class="setup-tip">本机模式：先在手机 Termux 里启动服务，地址填 http://127.0.0.1:8090<br>连电脑：在电脑上打开本 App，点右上角「手机连接」出示二维码，用手机扫码</div>
+  </div>
+</div>
+
+<!-- ============ 扫码遮罩 ============ -->
+<div id="scanMask">
+  <video id="scanVideo" playsinline muted></video>
+  <button class="cancel" onclick="cancelScan()">取消</button>
+</div>
+
+<!-- ============ 书籍选择页 ============ -->
+<div id="bookSelectView" class="hide">
+  <div class="book-page">
+    <div class="book-head">
+      <div class="book-logo">📚</div>
+      <h1>选择书库</h1>
+      <p class="book-sub">每本书独立保存角色、世界书、对话和记忆</p>
+    </div>
+    <div id="bookList" class="book-list"></div>
+    <div style="display:flex;gap:10px">
+      <button class="book-create-btn" style="flex:1" onclick="createBook()">＋ 创建新书库</button>
+      <button class="book-create-btn" style="flex:1;background:linear-gradient(135deg,#fef3c7,#fde68a);border-color:#f59e0b;color:#92400e" onclick="if(state.books.length){selectBook(state.books[0].name);setTimeout(openExpand,300)}else{toast('请先创建书库')}">✨ AI扩增</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 主界面 ============ -->
+<div id="chatView" class="hide">
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">
+      <div class="logo">酒</div>
+      <div><div class="t">AI 酒馆</div><div class="s" id="sideStatus">本地模型 · 未连接</div></div>
+    </div>
+    <div class="side-book" onclick="switchBook()" title="切换书库">
+      <span class="bk-icon">📖</span>
+      <span class="bk-name" id="sideBookName">默认书库</span>
+      <span class="bk-switch">切换</span>
+    </div>
+    <div class="side-sec">
+      <div class="side-label"><span>当前角色</span>
+        <button class="add" onclick="openCharLib()" title="选择/管理角色">☰</button>
+        <button class="add" onclick="openCharEdit(null)" title="新建角色">＋</button>
+      </div>
+      <div id="currentCharBox"></div>
+      <div class="side-label" style="margin-top:8px"><span>本角色对话</span>
+        <button class="add" onclick="newChat()">＋</button>
+      </div>
+      <div id="chatList"></div>
+    </div>
+    <div class="side-foot">
+      <button class="ghost" onclick="openExpand()">✨扩增</button>
+      <button class="ghost" onclick="openWorld()">世界书</button>
+      <button class="ghost" onclick="openPersona()">人设</button>
+      <button class="ghost" onclick="openSettings()">设置</button>
+      <button class="ghost" onclick="showConnectQR()">手机连接</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="hamb" onclick="toggleSide()">☰</button>
+      <div class="tb-char">
+        <div class="ava" id="tbAva">?</div>
+        <div class="info">
+          <div class="nm" id="tbName">未选择角色</div>
+          <div class="st"><span class="dot off" id="tbDot"></span><span id="tbStat">请先选择或新建角色</span></div>
+        </div>
+      </div>
+      <div class="tb-right">
+        <select class="sel" id="modelSel" onchange="onModelChange()"></select>
+        <button class="tb-icon" onclick="newChat()" title="新对话">✎</button>
+      </div>
+    </div>
+
+    <div class="feed" id="feed" onclick="closeSide()">
+      <div class="feed-inner" id="feedInner"></div>
+    </div>
+
+    <div class="composer">
+      <div class="comp-inner">
+        <div class="comp-box">
+          <textarea id="input" rows="1" placeholder="输入台词或动作，Enter 发送 / Shift+Enter 换行…"></textarea>
+          <div class="comp-row">
+            <span class="tag-mini" id="ctxTag">上下文</span>
+            <span class="tag-mini" id="loreTag">世界书</span>
+            <span class="tag-mini" id="memTag">记忆</span>
+            <button class="send" id="sendBtn" onclick="onSend()">发送</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+
+<!-- ============ 角色库 ============ -->
+<div class="mask" id="charLibMask">
+  <div class="modal">
+    <div class="m-head"><h3>角色库</h3><button class="x" onclick="closeMask('charLibMask')">✕</button></div>
+    <div class="m-body" id="charLibBody"></div>
+    <div class="m-foot">
+      <button class="btn ghost2" onclick="exportChar()">导出当前</button>
+      <button class="btn ghost2" onclick="document.getElementById('importFile').click()">导入角色卡</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importChar(event)">
+      <button class="btn primary" onclick="openCharEdit(null);closeMask('charLibMask')">新建角色</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 角色编辑 ============ -->
+<div class="mask" id="charEditMask">
+  <div class="modal wide">
+    <div class="m-head"><h3 id="charEditTitle">新建角色</h3><button class="x" onclick="closeMask('charEditMask')">✕</button></div>
+    <div class="m-body">
+      <div class="ava-edit" style="margin-bottom:14px">
+        <div class="ava" id="editAva">?</div>
+        <div>
+          <button onclick="document.getElementById('avaFile').click()">上传头像</button>
+          <input type="file" id="avaFile" accept="image/*" style="display:none" onchange="uploadAvatar(event)">
+          <div class="hint" style="margin-top:6px">可选，不传则用名字首字做头像</div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label>角色名 *</label><input type="text" id="cName" placeholder="例如：林北"></div>
+        <div class="fld"><label>挂载世界书</label><select id="cBook"></select></div>
+      </div>
+      <div class="fld"><label>人设 / 外貌 / 性格 / 背景（角色灵魂）</label>
+        <textarea id="cDesc" rows="6" placeholder="详细描述身份、外貌、性格、身世、说话方式、能力等"></textarea></div>
+      <div class="row2">
+        <div class="fld"><label>当前场景（可选）</label><textarea id="cScene" rows="3"></textarea></div>
+        <div class="fld"><label>开场白</label><textarea id="cFirst" rows="3" placeholder="*动作* 第一句台词…"></textarea></div>
+      </div>
+      <div class="fld"><label>对话示例（可选）</label>
+        <textarea id="cExample" rows="4" placeholder="{{user}}: 你好&#10;{{char}}: *抬眼* ……"></textarea></div>
+    </div>
+    <div class="m-foot">
+      <button class="btn danger" id="charDelBtn" onclick="deleteCurrentChar()">删除角色</button>
+      <span style="flex:1"></span>
+      <button class="btn ghost2" onclick="closeMask('charEditMask')">取消</button>
+      <button class="btn primary" onclick="saveChar()">保存角色</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 世界书 ============ -->
+<div class="mask" id="worldMask">
+  <div class="modal wide">
+    <div class="m-head"><h3>世界书 · 世界观设定</h3>
+      <select id="wbSel" style="margin-left:10px;max-width:160px" onchange="loadBookToEditor()"></select>
+      <button class="btn ghost2" style="padding:6px 12px;margin-left:8px" onclick="newBook()">新建设定集</button>
+      <button class="x" onclick="closeMask('worldMask')">✕</button></div>
+    <div class="m-body">
+      <div class="fld"><label>设定集名称</label><input type="text" id="wbName" placeholder="例如：末世爽文世界观"></div>
+      <div class="hint" style="margin:-6px 0 12px">「常驻」条目始终注入；非常驻条目在对话出现其任一「关键词」时自动注入。</div>
+      <div id="loreList"></div>
+      <button class="add-line" onclick="addLore()">＋ 添加一条设定</button>
+    </div>
+    <div class="m-foot">
+      <button class="btn danger" onclick="deleteBook()">删除本设定集</button>
+      <span style="flex:1"></span>
+      <button class="btn ghost2" onclick="closeMask('worldMask')">关闭</button>
+      <button class="btn primary" onclick="saveBook()">保存世界书</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 人设 ============ -->
+<div class="mask" id="personaMask">
+  <div class="modal">
+    <div class="m-head"><h3>我的人设</h3><button class="x" onclick="closeMask('personaMask')">✕</button></div>
+    <div class="m-body">
+      <div class="fld"><label>你的名字 / 称呼</label><input type="text" id="pName" placeholder="例如：我 / 陈墨"></div>
+      <div class="fld"><label>你的设定（可选）</label><textarea id="pDesc" rows="5" placeholder="你的身份、和角色的关系、视角等"></textarea></div>
+    </div>
+    <div class="m-foot"><button class="btn ghost2" onclick="closeMask('personaMask')">取消</button>
+      <button class="btn primary" onclick="savePersona()">保存</button></div>
+  </div>
+</div>
+
+<!-- ============ 设置 ============ -->
+<div class="mask" id="settingsMask">
+  <div class="modal">
+    <div class="m-head"><h3>模型与生成设置</h3><button class="x" onclick="closeMask('settingsMask')">✕</button></div>
+    <div class="m-body">
+      <div class="fld"><label>当前模型</label><select id="setModel" style="width:100%"></select></div>
+      <div class="slider-row"><label>随机性 temp</label><input type="range" id="sTemp" min="0.1" max="1.5" step="0.05" oninput="v('sTemp')"><span class="val" id="sTempV"></span></div>
+      <div class="slider-row"><label>Top-P</label><input type="range" id="sTop" min="0.5" max="1" step="0.01" oninput="v('sTop')"><span class="val" id="sTopV"></span></div>
+      <div class="slider-row"><label>上下文长度</label><input type="range" id="sCtx" min="4096" max="32768" step="2048" oninput="v('sCtx')"><span class="val" id="sCtxV"></span></div>
+      <div class="slider-row"><label>最大回复</label><input type="range" id="sPred" min="256" max="32768" step="256" oninput="v('sPred')"><span class="val" id="sPredV"></span></div>
+      <div class="toggle-row"><span>启用思考过程（扮演建议关）</span><label class="switch"><input type="checkbox" id="sThink"><i></i></label></div>
+      <div class="toggle-row"><span>自动保存对话</span><label class="switch"><input type="checkbox" id="sAutosave" checked><i></i></label></div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:12px 0">
+      <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px">🧠 记忆系统</div>
+      <div class="toggle-row"><span>注入长期记忆</span><label class="switch"><input type="checkbox" id="sInjectMem" checked><i></i></label></div>
+      <div class="toggle-row"><span>自动摘要旧对话</span><label class="switch"><input type="checkbox" id="sAutoSum" checked><i></i></label></div>
+      <div class="slider-row"><label>摘要间隔</label><input type="range" id="sSumEvery" min="10" max="50" step="5" oninput="v('sSumEvery')"><span class="val" id="sSumEveryV"></span></div>
+    </div>
+    <div class="m-foot"><button class="btn primary" onclick="saveSettings()">完成</button></div>
+  </div>
+</div>
+
+<!-- ============ 手机连接二维码 ============ -->
+<div class="mask" id="connectMask">
+  <div class="modal">
+    <div class="m-head"><h3>📱 手机扫码连接</h3><button class="x" onclick="closeMask('connectMask')">✕</button></div>
+    <div class="m-body">
+      <div class="qr-wrap">
+        <div id="qrBox"></div>
+        <div class="qr-url" id="qrUrl"></div>
+        <div class="hint" style="margin-top:10px">手机打开相机/微信扫码，会自动打开本 App 并连上电脑；也可在连接页手动输入下面地址和密码。</div>
+      </div>
+    </div>
+    <div class="m-foot"><button class="btn primary" onclick="closeMask('connectMask')">完成</button></div>
+  </div>
+</div>
+
+<!-- ============ 书库编辑 ============ -->
+<div class="mask" id="bookEditMask">
+  <div class="modal">
+    <div class="m-head"><h3>✎ 编辑书库</h3><button class="x" onclick="closeMask('bookEditMask')">✕</button></div>
+    <div class="m-body">
+      <div class="fld"><label>书库名称</label><input type="text" id="beName"></div>
+      <div class="fld"><label>简介</label><input type="text" id="beDesc" placeholder="一句话描述这本书"></div>
+      <div class="fld"><label>世界观方向（AI扩增时参考）</label>
+        <textarea id="beWorldview" rows="4" placeholder="例如：修仙世界，主角从青牛镇起步，目标是飞升仙界"></textarea></div>
+    </div>
+    <div class="m-foot">
+      <button class="btn" onclick="closeMask('bookEditMask')">取消</button>
+      <button class="btn primary" onclick="saveBookEdit()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ AI扩增 ============ -->
+<div class="mask" id="expandMask">
+  <div class="modal wide">
+    <div class="m-head"><h3>✨ AI 智能扩增</h3><button class="x" onclick="closeMask('expandMask')">✕</button></div>
+    <div class="m-body">
+      <div class="expand-tabs">
+        <button class="expand-tab active" onclick="switchExpandTab('worldview')" id="tabWorldview">🌍 扩增世界观</button>
+        <button class="expand-tab" onclick="switchExpandTab('character')" id="tabCharacter">👤 扩增角色</button>
+      </div>
+      <div id="expandWorldviewPanel">
+        <div class="fld"><label>世界观方向 *</label>
+          <textarea id="expDirection" rows="3" placeholder="例如：增加一个西域佛国，有独特的修炼体系和禁忌规则"></textarea></div>
+        <div class="row2">
+          <div class="fld"><label>扩增数量</label>
+            <select id="expCount"><option value="3">3 条</option><option value="5">5 条</option><option value="8">8 条</option></select></div>
+          <div class="fld"><label>使用模型</label>
+            <select id="expModel"></select></div>
+        </div>
+      </div>
+      <div id="expandCharacterPanel" class="hide">
+        <div class="fld"><label>角色方向 *</label>
+          <textarea id="expCharDirection" rows="3" placeholder="例如：增加三个青牛镇的配角，一个铁匠、一个酒馆老板娘、一个神秘旅人"></textarea></div>
+        <div class="row2">
+          <div class="fld"><label>扩增数量</label>
+            <select id="expCharCount"><option value="2">2 个</option><option value="3">3 个</option><option value="5">5 个</option></select></div>
+          <div class="fld"><label>使用模型</label>
+            <select id="expCharModel"></select></div>
+        </div>
+      </div>
+      <div id="expandResult" class="hide" style="margin-top:14px">
+        <div class="fld"><label>生成结果（可编辑后保存）</label>
+          <div id="expandResultList" style="max-height:300px;overflow-y:auto"></div>
+        </div>
+      </div>
+    </div>
+    <div class="m-foot">
+      <button class="btn" onclick="closeMask('expandMask')">关闭</button>
+      <button class="btn primary" id="expandBtn" onclick="doExpand()">🚀 开始扩增</button>
+      <button class="btn primary hide" id="expandSaveBtn" onclick="saveExpandResult()">💾 保存到书库</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/vendor/qrcode.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+
+/* ================= 连接管理 ================= */
+let conn={url:"",token:""};
+let serverInfo={};
+function loadConn(){try{conn=JSON.parse(localStorage.getItem("tvm_conn")||"null")||{url:"",token:""}}catch(e){conn={url:"",token:""}}}
+function saveConn(){try{localStorage.setItem("tvm_conn",JSON.stringify(conn))}catch(e){}}
+function apiBase(){return (conn.url||"").replace(/\/+$/,"")}
+function applyUrlToken(){
+  try{
+    const p=new URLSearchParams(location.search);
+    const tok=p.get("token");
+    if(tok){conn.url=location.origin;conn.token=tok;saveConn()}
+  }catch(e){}
+}
+function setMode(m){
+  $("modeLocal").classList.toggle("active",m==="local");
+  $("modeRemote").classList.toggle("active",m==="remote");
+  $("localGuide").classList.toggle("hide",m!=="local");
+  $("scanBtn").classList.toggle("hide",m==="local");
+  if(m==="local"){$("connUrl").value=$("connUrl").value||"http://127.0.0.1:8090"}
+  else if($("connUrl").value==="http://127.0.0.1:8090"){$("connUrl").value=""}
+}
+async function doConnect(){
+  const url=$("connUrl").value.trim().replace(/\/+$/,"");
+  const tok=$("connPwd").value.trim();
+  if(!url){toast("请输入服务地址");return}
+  conn.url=url;conn.token=tok;saveConn();
+  $("connBtn").disabled=true;$("connBtn").textContent="连接中…";
+  try{
+    const d=await api("/api/tags");
+    if(d&&d.error)throw new Error(d.error);
+    enterChat();
+  }catch(e){
+    toast(e.status===401?"密码错误":("连接失败："+(e.message||"无法访问")));
+    $("connBtn").disabled=false;$("connBtn").textContent="连接";
+  }
+}
+async function enterChat(){
+  $("setupView").classList.add("hide");
+  try{serverInfo=await api("/api/serverinfo")}catch(e){}
+  await loadBooks();
+  if(state.books.length===1){
+    state.currentBook=state.books[0].name;
+    localStorage.setItem("tavern_book",state.currentBook);
+    showChatView();
+  }else{
+    showBookSelect();
+  }
+}
+async function loadBooks(){
+  try{
+    const d=await api("/api/books");
+    state.books=d.items||[];
+    const saved=localStorage.getItem("tavern_book");
+    if(saved&&state.books.find(b=>b.name===saved))state.currentBook=saved;
+  }catch(e){state.books=[]}
+}
+function showBookSelect(){
+  $("chatView").classList.add("hide");
+  $("bookSelectView").classList.remove("hide");
+  renderBookList();
+}
+function renderBookList(){
+  const c=$("bookList");c.innerHTML="";
+  if(state.books.length===0){
+    c.innerHTML='<div style="text-align:center;color:var(--muted);padding:40px 20px">还没有书库，点击下方创建</div>';
+    return;
+  }
+  state.books.forEach((b,i)=>{
+    const div=document.createElement("div");
+    div.className="book-card"+(b.name===state.currentBook?" active":"");
+    div.innerHTML=`
+      <div class="book-icon">📖</div>
+      <div class="book-info">
+        <div class="book-name">${esc(b.name)}</div>
+        <div class="book-desc">${esc(b.desc||"")} · ${b.charCount||0} 个角色</div>
+      </div>
+      <button class="book-edit" onclick="event.stopPropagation();editBookIdx(${i})" title="编辑">✎</button>
+      <button class="book-del" onclick="event.stopPropagation();deleteBookIdx(${i})" title="删除">✕</button>
+    `;
+    div.onclick=()=>selectBook(b.name);
+    c.appendChild(div);
+  });
+}
+function selectBook(name){
+  state.currentBook=name;
+  localStorage.setItem("tavern_book",name);
+  showChatView();
+}
+async function createBook(){
+  const name=prompt("请输入书库名称（如：开局仙帝KPI、百世轮回）");
+  if(!name||!name.trim())return;
+  const desc=prompt("请输入简介（可选）","")||"";
+  try{
+    await post("/api/books/create",{name:name.trim(),desc});
+    await loadBooks();
+    state.currentBook=name.trim();
+    localStorage.setItem("tavern_book",state.currentBook);
+    showChatView();
+    toast("书库已创建："+name);
+  }catch(e){toast("创建失败："+e.message)}
+}
+async function deleteBook(name){
+  if(!confirm(`确定删除书库「${name}」？该书中的所有角色、对话、记忆将永久删除！`))return;
+  try{
+    await post("/api/books/delete",{name});
+    if(state.currentBook===name)state.currentBook="";
+    await loadBooks();
+    renderBookList();
+    toast("已删除："+name);
+  }catch(e){toast("删除失败："+e.message)}
+}
+function switchBook(){
+  state.currentChar=null;state.messages=[];state.currentChatId=null;
+  showBookSelect();
+}
+function showChatView(){
+  $("bookSelectView").classList.add("hide");
+  $("chatView").classList.remove("hide");
+  init();
+}
+
+/* ================= 书库编辑 ================= */
+let _editingBook=null;
+function editBookIdx(i){const b=state.books[i];if(b)editBook(b.name)}
+function deleteBookIdx(i){const b=state.books[i];if(b)deleteBook(b.name)}
+function editBook(name){
+  _editingBook=name;
+  const b=state.books.find(x=>x.name===name)||{};
+  $("beName").value=b.name||name;
+  $("beDesc").value=b.desc||"";
+  $("beWorldview").value=b.worldview||"";
+  $("bookEditMask").classList.add("show");
+}
+async function saveBookEdit(){
+  const name=$("beName").value.trim();
+  if(!name){toast("书库名称不能为空");return}
+  try{
+    await post("/api/books/update",{
+      name:_editingBook,newName:name,
+      desc:$("beDesc").value.trim(),
+      worldview:$("beWorldview").value.trim()
+    });
+    closeMask("bookEditMask");
+    await loadBooks();
+    renderBookList();
+    toast("书库已更新");
+  }catch(e){toast("保存失败："+e.message)}
+}
+
+/* ================= AI扩增 ================= */
+let _expandType="worldview";
+let _expandResult=null;
+function openExpand(){
+  // 填充模型列表
+  const sel1=$("expModel"),sel2=$("expCharModel");
+  [sel1,sel2].forEach(sel=>{
+    sel.innerHTML=state.models.map(m=>`<option value="${esc(m.name)}">${esc(m.name)}</option>`).join("");
+    if(state.currentModel)sel.value=state.currentModel;
+  });
+  $("expandMask").classList.add("show");
+  $("expandResult").classList.add("hide");
+  $("expandBtn").classList.remove("hide");
+  $("expandSaveBtn").classList.add("hide");
+  _expandResult=null;
+}
+function switchExpandTab(type){
+  _expandType=type;
+  $("tabWorldview").classList.toggle("active",type==="worldview");
+  $("tabCharacter").classList.toggle("active",type==="character");
+  $("expandWorldviewPanel").classList.toggle("hide",type!=="worldview");
+  $("expandCharacterPanel").classList.toggle("hide",type!=="character");
+}
+async function doExpand(){
+  const btn=$("expandBtn");
+  btn.disabled=true;btn.textContent="生成中…";
+  try{
+    if(_expandType==="worldview"){
+      const direction=$("expDirection").value.trim();
+      if(!direction){toast("请输入世界观方向");btn.disabled=false;btn.textContent="🚀 开始扩增";return}
+      const r=await post("/api/expand/worldview",{
+        direction,count:parseInt($("expCount").value),
+        model:$("expModel").value,book:state.currentBook
+      });
+      _expandResult={type:"worldview",entries:r.entries||[],worldbook_id:r.worldbook_id};
+      renderExpandResult();
+    }else{
+      const direction=$("expCharDirection").value.trim();
+      if(!direction){toast("请输入角色方向");btn.disabled=false;btn.textContent="🚀 开始扩增";return}
+      const r=await post("/api/expand/character",{
+        direction,count:parseInt($("expCharCount").value),
+        model:$("expCharModel").value,book:state.currentBook
+      });
+      _expandResult={type:"character",characters:r.characters||[]};
+      renderExpandResult();
+    }
+    btn.classList.add("hide");
+    $("expandSaveBtn").classList.remove("hide");
+    toast("扩增完成，可编辑后保存");
+  }catch(e){
+    toast("扩增失败："+e.message);
+    btn.disabled=false;btn.textContent="🚀 开始扩增";
+  }
+}
+function renderExpandResult(){
+  const box=$("expandResultList");
+  $("expandResult").classList.remove("hide");
+  if(_expandResult.type==="worldview"){
+    box.innerHTML=_expandResult.entries.map((e,i)=>`
+      <div class="expand-result-item">
+        <div class="er-key">${esc(e.title||e.key||"条目"+(i+1))}</div>
+        <textarea rows="3" data-idx="${i}" data-field="content">${esc(e.content||"")}</textarea>
+      </div>
+    `).join("");
+  }else{
+    box.innerHTML=_expandResult.characters.map((c,i)=>`
+      <div class="expand-result-item">
+        <div class="er-key">${esc(c.name||"角色"+(i+1))}</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px">已自动保存到书库，ID: ${esc(c.id||"")}</div>
+      </div>
+    `).join("");
+  }
+}
+async function saveExpandResult(){
+  if(!_expandResult)return;
+  if(_expandResult.type==="worldview"){
+    // 读取编辑后的内容
+    const textareas=document.querySelectorAll("#expandResultList textarea");
+    textareas.forEach(ta=>{
+      const idx=parseInt(ta.dataset.idx);
+      if(_expandResult.entries[idx])_expandResult.entries[idx].content=ta.value;
+    });
+    // 更新世界书
+    try{
+      const wb=await api("/api/worldbooks?book="+encodeURIComponent(state.currentBook));
+      const target=wb.items.find(w=>w.id===_expandResult.worldbook_id);
+      if(target){
+        target.entries=_expandResult.entries;
+        target.updatedAt=Math.floor(Date.now()/1000);
+        await post("/api/worldbook/save",target);
+      }
+      toast("世界观已保存到书库");
+    }catch(e){toast("保存失败："+e.message)}
+  }else{
+    toast("角色已自动保存到书库");
+  }
+  closeMask("expandMask");
+  // 刷新角色/世界书列表
+  if(state.currentChar)renderCurrentChar();
+}
+
+/* ================= 扫码 ================= */
+let _scanStream=null;
+async function scanQR(){
+  if(!("BarcodeDetector" in window)){
+    toast("此浏览器不支持相机扫码，请用系统相机扫电脑上的二维码，或手动输入");return;
+  }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+    _scanStream=stream;
+    $("scanMask").classList.add("show");
+    const video=$("scanVideo");video.srcObject=stream;await video.play();
+    const det=new BarcodeDetector({formats:["qr_code"]});
+    let done=false;
+    (async function tick(){
+      if(done)return;
+      try{
+        const codes=await det.detect(video);
+        if(codes&&codes.length){
+          done=true;cancelScan();
+          parseConnectString(codes[0].rawValue);
+        }else{requestAnimationFrame(tick)}
+      }catch(e){done=true;cancelScan();toast("扫码失败，请手动输入")}
+    })();
+  }catch(e){toast("无法打开相机（HTTP 非安全环境）。请用系统相机扫码，或手动输入")}
+}
+function cancelScan(){
+  if(_scanStream){_scanStream.getTracks().forEach(t=>t.stop());_scanStream=null}
+  $("scanMask").classList.remove("show");
+}
+function parseConnectString(t){
+  try{
+    const u=new URL(t);
+    const tok=u.searchParams.get("token")||"";
+    $("connUrl").value=u.origin;$("connPwd").value=tok;
+    doConnect();
+  }catch(e){toast("二维码内容无法识别")}
+}
+function showConnectQR(){
+  const ip=(serverInfo&&serverInfo.lan_ip)||location.hostname;
+  const port=(serverInfo&&serverInfo.port)||location.port||"8090";
+  const tok=conn.token||"";
+  const url=`http://${ip}:${port}/?token=${encodeURIComponent(tok)}`;
+  $("qrUrl").textContent=url;
+  try{
+    qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];
+    const qr=qrcode(0,"M");qr.addData(url);qr.make();
+    $("qrBox").innerHTML=qr.createSvgTag(5,3);
+  }catch(e){$("qrBox").innerHTML='<div style="color:var(--danger)">二维码生成失败，请用上面的地址手动连接</div>'}
+  $("connectMask").classList.add("show");
+}
+
+/* ================= 状态 ================= */
+const state={
+  models:[],currentModel:"",
+  books:[],currentBook:"",
+  characters:[],currentChar:null,
+  worldbooks:[],persona:{name:"我",desc:""},
+  chatList:[],currentChatId:null,messages:[],
+  editingChar:null,editingBook:null,loreDraft:[],
+  generating:false,abort:null,lastSpeed:"",
+  settings:JSON.parse(localStorage.getItem("tavern_settings")||"null")||{
+    temp:0.9,top_p:0.9,num_ctx:32768,num_predict:8192,think:false,autosave:true,
+    autoSummarize:true,summarizeEvery:20,injectMemory:true
+  },
+  memory:{entries:[],lastSummaryRound:0,loading:false}
+};
+
+/* ================= 工具 ================= */
+function withBook(url){
+  if(!state.currentBook||url.indexOf("book=")>=0)return url;
+  return url+(url.indexOf("?")>=0?"&":"?")+"book="+encodeURIComponent(state.currentBook);
+}
+async function api(url,opt){
+  opt=opt||{};
+  if(conn.token&&url.indexOf("/api/")===0){
+    opt.headers=Object.assign({"Authorization":"Bearer "+conn.token},opt.headers||{});
+  }
+  const r=await fetch(apiBase()+withBook(url),opt);
+  if(!r.ok&&r.status!==200){
+    let e={};try{e=await r.json()}catch(_){}
+    const err=new Error(e.error||("HTTP "+r.status));err.status=r.status;throw err;
+  }
+  const ct=r.headers.get("content-type")||"";
+  return ct.includes("json")?r.json():r.text();
+}
+function authHeaders(more){const h=Object.assign({},more||{});if(conn.token)h["Authorization"]="Bearer "+conn.token;return h}
+const post=(url,obj)=>{obj=obj||{};if(state.currentBook&&!obj.book)obj.book=state.currentBook;return api(url,{method:"POST",headers:authHeaders({"Content-Type":"application/json"}),body:JSON.stringify(obj)})};
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2600)}
+function esc(s){return (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function initial(n){return (n||"?").trim().slice(0,1)||"?"}
+function fmtTime(ts){if(!ts)return"";const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}
+function closeMask(id){$(id).classList.remove("show")}
+function toggleSide(){$("sidebar").classList.toggle("open")}
+function closeSide(){$("sidebar").classList.remove("open")}
+function v(id){const el=$(id);$(id+"V").textContent=el.value}
+
+/* ================= 初始化 ================= */
+let _initOnce=false;
+async function init(){
+  await loadModels();
+  const [cs,ws,ps]=await Promise.all([api("/api/characters"),api("/api/worldbooks"),api("/api/persona")]);
+  state.characters=cs.items||[];state.worldbooks=ws.items||[];
+  if(ps&&!ps.error)state.persona=ps;
+  renderCurrentChar();renderChatList();fillBookSelects();renderTop();
+  syncSettingsUI();
+  if(!_initOnce){
+    _initOnce=true;
+    $("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();onSend()}});
+    $("input").addEventListener("input",autoGrow);
+    setInterval(refreshPs,6000);
+  }
+  refreshPs();
+  if(!state.currentChar)showEmpty();
+}
+async function loadMemory(){
+  const c=state.currentChar;if(!c)return;
+  try{const d=await api("/api/memory/list?char="+encodeURIComponent(c.id));state.memory.entries=d.items||[]}
+  catch(e){state.memory.entries=[]}
+}
+async function autoSummarizeIfNeeded(){
+  if(!state.settings.autoSummarize)return;
+  const c=state.currentChar;if(!c)return;
+  const userMsgs=state.messages.filter(m=>m.role==="user"&&m.content);
+  const round=userMsgs.length;
+  if(round-state.memory.lastSummaryRound>=state.settings.summarizeEvery&&round>=state.settings.summarizeEvery){
+    state.memory.lastSummaryRound=round;
+    try{
+      const toSummarize=state.messages.slice(Math.max(0,(round-state.settings.summarizeEvery)*2),-4);
+      if(toSummarize.length>=4){
+        await post("/api/memory/summarize",{charId:c.id,messages:toSummarize,model:state.currentModel});
+        await loadMemory();toast("已自动摘要旧对话，存入长期记忆");
+      }
+    }catch(e){console.warn("自动摘要失败:",e)}
+  }
+}
+async function loadModels(){
+  try{
+    const d=await api("/api/tags");state.models=d.models||[];
+    const names=state.models.map(m=>m.name);
+    const saved=localStorage.getItem("tavern_model");
+    if(saved&&names.includes(saved))state.currentModel=saved;
+    if(!names.includes(state.currentModel))state.currentModel=names[0]||"";
+    ["modelSel","setModel"].forEach(id=>{
+      const sel=$(id);if(!sel)return;
+      sel.innerHTML=names.map(n=>`<option ${n===state.currentModel?"selected":""}>${n}</option>`).join("")||"<option>无可用模型</option>";
+    });
+  }catch(e){$("modelSel").innerHTML="<option>模型服务未运行</option>"}
+}
+function onModelChange(){state.currentModel=$("modelSel").value;$("setModel").value=state.currentModel;localStorage.setItem("tavern_model",state.currentModel);renderTop()}
+async function refreshPs(){
+  try{
+    const d=await api("/api/ps");const names=(d.models||[]).map(m=>m.name);
+    const on=names.includes(state.currentModel);
+    $("tbDot").className="dot"+(on?"":" off");
+    $("tbStat").textContent=on?("模型已加载 · "+state.lastSpeed):(state.currentModel?"空闲，发送时自动加载":"未选择模型");
+    $("sideStatus").textContent=state.models.length?(`本地模型 · ${state.models.length}个`):"模型未连接";
+  }catch(e){}
+}
+
+/* ================= 渲染 ================= */
+function renderTop(){
+  const c=state.currentChar;
+  $("tbName").textContent=c?c.name:"未选择角色";
+  const a=$("tbAva");
+  if(c&&c.avatar){a.innerHTML=`<img src="${c.avatar}">`}else{a.textContent=c?initial(c.name):"?"}
+  $("ctxTag").textContent="上下文 "+(state.settings.num_ctx/1024)+"k";
+  $("loreTag").textContent="世界书 "+activeLoreCount();
+  $("memTag").textContent="记忆 "+(state.memory.entries?state.memory.entries.length:0);
+  $("sideBookName").textContent=state.currentBook||"默认书库";
+}
+function renderCurrentChar(){
+  const box=$("currentCharBox"),c=state.currentChar;
+  if(!c){box.innerHTML=`<div class="char-card" onclick="openCharLib()"><div class="ava">+</div><div><div class="n">点此选择角色</div><div class="d">或新建一个角色</div></div></div>`;return}
+  box.innerHTML=`<div class="char-card active">
+    <div class="ava">${c.avatar?`<img src="${c.avatar}">`:initial(c.name)}</div>
+    <div style="min-width:0"><div class="n">${esc(c.name)}</div><div class="d">${esc((c.desc||"").slice(0,18)||"无简介")}</div></div></div>`;
+}
+async function renderChatList(){
+  const box=$("chatList"),c=state.currentChar;
+  if(!c){box.innerHTML="";return}
+  const d=await api("/api/chats?char="+encodeURIComponent(c.id));
+  state.chatList=d.items||[];
+  if(!state.chatList.length){box.innerHTML=`<div style="font-size:12px;color:var(--faint);padding:6px">还没有对话，点上方 ＋ 开始</div>`;return}
+  box.innerHTML=state.chatList.map(h=>`<div class="char-card ${h.id===state.currentChatId?'active':''}" onclick="loadChat('${h.id}')" style="padding:7px 9px">
+    <div style="min-width:0"><div class="n" style="font-size:13px">${esc(h.title||"对话")}</div><div class="d">${fmtTime(h.updatedAt)}</div></div></div>`).join("");
+}
+function showEmpty(){
+  const c=state.currentChar;
+  $("feedInner").innerHTML=c?`
+  <div class="empty">
+    <div class="big">${c.avatar?`<img src="${c.avatar}" style="width:72px;height:72px;border-radius:50%">`:"💬"}</div>
+    <h3>和「${esc(c.name)}」开始对话</h3>
+    <p>${esc((c.scene||c.desc||"").slice(0,80))}</p>
+    <button class="go" onclick="newChat()">开始一段新对话</button>
+  </div>`:`
+  <div class="empty">
+    <div class="big">🍶</div>
+    <h3>欢迎来到 AI 酒馆</h3>
+    <p>1. 在世界书里粘贴世界观设定</p>
+    <p>2. 新建角色卡，写好 TA 的人设和开场白</p>
+    <p>3. 选好模型，开始沉浸式扮演</p>
+    <button class="go" onclick="openCharEdit(null)">创建第一个角色</button>
+  </div>`;
+}
+
+/* ================= 角色 ================= */
+function openCharLib(){
+  const body=$("charLibBody");
+  if(!state.characters.length){body.innerHTML=`<div style="text-align:center;color:var(--muted);padding:30px 0">还没有角色，点右下角新建</div>`}
+  else{body.innerHTML=state.characters.map(c=>`
+    <div class="char-card ${state.currentChar&&state.currentChar.id===c.id?'active':''}" style="border:1px solid var(--border);margin-bottom:8px" onclick="pickChar('${c.id}')">
+      <div class="ava">${c.avatar?`<img src="${c.avatar}">`:initial(c.name)}</div>
+      <div style="min-width:0;flex:1"><div class="n">${esc(c.name)}</div><div class="d">${esc((c.desc||"").slice(0,60))}</div></div>
+      <button class="lore-del" onclick="event.stopPropagation();openCharEdit('${c.id}')">编辑</button>
+    </div>`).join("")}
+  $("charLibMask").classList.add("show");
+}
+async function pickChar(id){
+  state.currentChar=state.characters.find(c=>c.id===id)||null;
+  state.currentChatId=null;state.messages=[];state.memory.entries=[];state.memory.lastSummaryRound=0;
+  closeMask("charLibMask");renderCurrentChar();renderTop();await renderChatList();showEmpty();
+  await loadMemory();
+}
+function fillBookSelects(){
+  const opts=`<option value="">（不使用世界书）</option>`+state.worldbooks.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
+  $("cBook").innerHTML=opts;
+  $("wbSel").innerHTML=state.worldbooks.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
+}
+function openCharEdit(id){
+  state.editingChar=id?state.characters.find(c=>c.id===id):null;
+  $("charEditTitle").textContent=state.editingChar?"编辑角色":"新建角色";
+  $("charDelBtn").style.visibility=state.editingChar?"visible":"hidden";
+  fillBookSelects();
+  const c=state.editingChar;
+  $("editAva").innerHTML=c&&c.avatar?`<img src="${c.avatar}">`:(c?initial(c.name):"?");
+  $("cName").value=c?.name||"";$("cBook").value=c?.bookId||"";
+  $("cDesc").value=c?.desc||"";$("cScene").value=c?.scene||c?.scenario||"";
+  $("cFirst").value=c?.first||"";$("cExample").value=c?.example||"";
+  window._editAvatar=c?.avatar||"";
+  $("charEditMask").classList.add("show");
+}
+async function uploadAvatar(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const dataUrl=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f)});
+  try{const d=await post("/api/upload_avatar",{name:"ava_"+Date.now(),dataUrl});window._editAvatar=d.url;$("editAva").innerHTML=`<img src="${d.url}">`;toast("头像已上传")}
+  catch(e){toast("头像上传失败："+e.message)}
+}
+async function saveChar(){
+  const name=$("cName").value.trim();
+  if(!name){toast("请填写角色名");return}
+  const obj={id:state.editingChar?.id,name,bookId:$("cBook").value,
+    desc:$("cDesc").value.trim(),scene:$("cScene").value.trim(),
+    first:$("cFirst").value.trim(),example:$("cExample").value.trim(),
+    avatar:window._editAvatar||""};
+  const d=await post("/api/character/save",obj);obj.id=d.id;
+  const i=state.characters.findIndex(c=>c.id===obj.id);
+  if(i>=0)state.characters[i]=obj;else state.characters.push(obj);
+  state.currentChar=obj;
+  closeMask("charEditMask");renderCurrentChar();fillBookSelects();renderTop();await renderChatList();showEmpty();
+  toast("角色已保存");
+}
+async function deleteCurrentChar(){
+  if(!state.editingChar)return;if(!confirm("确定删除该角色？"))return;
+  await post("/api/character/delete",{id:state.editingChar.id});
+  state.characters=state.characters.filter(c=>c.id!==state.editingChar.id);
+  if(state.currentChar&&state.currentChar.id===state.editingChar.id){state.currentChar=null;state.messages=[]}
+  closeMask("charEditMask");openCharLib();renderCurrentChar();renderTop();showEmpty();
+}
+function exportChar(){
+  if(!state.currentChar){toast("没有可导出的角色");return}
+  const blob=new Blob([JSON.stringify(state.currentChar,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=state.currentChar.name+"_角色卡.json";a.click();
+}
+function importChar(ev){
+  const f=ev.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=async()=>{try{let c=JSON.parse(rd.result);
+    if(c.data&&c.data.name){c={name:c.data.name,desc:(c.data.description||"").replace(/{{char}}/g,c.data.name),first:(c.data.first_mes||""),example:(c.data.mes_example||"")}}
+    delete c.id;const d=await post("/api/character/save",c);c.id=d.id;state.characters.push(c);
+    toast("导入成功");openCharLib()}catch(e){toast("角色卡格式有误")}};
+  rd.readAsText(f);ev.target.value="";
+}
+
+/* ================= 世界书 ================= */
+function openWorld(){
+  if(!state.worldbooks.length){state.editingBook=null;state.loreDraft=[];$("wbName").value="";renderLore()}
+  else{loadBookToEditor(state.worldbooks[0].id)}
+  fillBookSelects();
+  if(state.editingBook)$("wbSel").value=state.editingBook;
+  $("worldMask").classList.add("show");
+}
+function loadBookToEditor(forceId){
+  const id=forceId||$("wbSel").value;state.editingBook=id;
+  const b=state.worldbooks.find(x=>x.id===id);
+  $("wbName").value=b?.name||"";
+  state.loreDraft=JSON.parse(JSON.stringify(b?.entries||[]));
+  renderLore();
+}
+function newBook(){state.editingBook=null;$("wbName").value="";state.loreDraft=[];renderLore();$("wbSel").value=""}
+function renderLore(){
+  $("loreList").innerHTML=state.loreDraft.map((e,i)=>`
+  <div class="lore-item ${e.open?'open':''}" id="li${i}">
+    <div class="lore-head">
+      <button onclick="toggleLore(${i})" style="color:var(--muted)">${e.open?'▾':'▸'}</button>
+      <input value="${esc(e.title||'')}" placeholder="条目标题" oninput="state.loreDraft[${i}].title=this.value">
+      <div class="lore-mini">${e.constant?'常驻':'触发'}</div>
+      <label class="switch" title="常驻=始终注入"><input type="checkbox" ${e.constant?'checked':''} onchange="state.loreDraft[${i}].constant=this.checked;renderLore()"><i></i></label>
+      <button class="lore-del" onclick="delLore(${i})">删</button>
+    </div>
+    <div class="lore-body">
+      <input type="text" value="${esc((e.keywords||[]).join('，'))}" placeholder="触发关键词，逗号分隔" oninput="state.loreDraft[${i}].keywords=this.value.split(/[,，、]/).map(s=>s.trim()).filter(Boolean)">
+      <textarea placeholder="这条设定的具体内容…" oninput="state.loreDraft[${i}].content=this.value">${esc(e.content||'')}</textarea>
+    </div>
+  </div>`).join("");
+}
+function toggleLore(i){state.loreDraft[i].open=!state.loreDraft[i].open;renderLore()}
+function addLore(){state.loreDraft.push({title:"",keywords:[],content:"",constant:false,enabled:true,open:true});renderLore()}
+function delLore(i){state.loreDraft.splice(i,1);renderLore()}
+async function saveBook(){
+  const name=$("wbName").value.trim();if(!name){toast("请填写设定集名称");return}
+  const obj={id:state.editingBook||undefined,name,entries:state.loreDraft.map(e=>({title:e.title,keywords:e.keywords,content:e.content,constant:e.constant,enabled:e.enabled!==false}))};
+  const d=await post("/api/worldbook/save",obj);obj.id=d.id;
+  const i=state.worldbooks.findIndex(b=>b.id===obj.id);if(i>=0)state.worldbooks[i]=obj;else state.worldbooks.push(obj);
+  state.editingBook=obj.id;fillBookSelects();$("wbSel").value=obj.id;renderTop();toast("世界书已保存");
+}
+async function deleteBook(){
+  if(!state.editingBook)return;if(!confirm("删除整个设定集？"))return;
+  await post("/api/worldbook/delete",{id:state.editingBook});
+  state.worldbooks=state.worldbooks.filter(b=>b.id!==state.editingBook);state.editingBook=null;
+  fillBookSelects();$("wbName").value="";state.loreDraft=[];renderLore();renderTop();
+}
+function activeLoreCount(){
+  const c=state.currentChar;if(!c||!c.bookId)return 0;
+  const b=state.worldbooks.find(x=>x.id===c.bookId);return b?b.entries.filter(e=>e.enabled!==false).length:0;
+}
+function buildLoreText(recent){
+  const c=state.currentChar;if(!c||!c.bookId)return"";
+  const b=state.worldbooks.find(x=>x.id===c.bookId);if(!b)return"";
+  const hay=recent.toLowerCase();const hit=[];
+  for(const e of b.entries){if(e.enabled===false)continue;
+    if(e.constant)hit.push(e.content);
+    else if((e.keywords||[]).some(k=>k&&hay.includes(k.toLowerCase())))hit.push(e.content);}
+  return hit.filter(Boolean).join("\n");
+}
+
+/* ================= 人设 / 设置 ================= */
+function openPersona(){$("pName").value=state.persona.name||"";$("pDesc").value=state.persona.desc||"";$("personaMask").classList.add("show")}
+async function savePersona(){state.persona={name:$("pName").value.trim()||"我",desc:$("pDesc").value.trim()};await post("/api/persona",state.persona);closeMask("personaMask");toast("人设已保存")}
+function openSettings(){syncSettingsUI();$("settingsMask").classList.add("show")}
+function syncSettingsUI(){const s=state.settings;$("sTemp").value=s.temp;$("sTop").value=s.top_p;$("sCtx").value=s.num_ctx;$("sPred").value=s.num_predict;
+  $("sThink").checked=s.think;$("sAutosave").checked=s.autosave;
+  $("sInjectMem").checked=s.injectMemory!==false;$("sAutoSum").checked=s.autoSummarize!==false;$("sSumEvery").value=s.summarizeEvery||20;
+  ["sTemp","sTop","sCtx","sPred","sSumEvery"].forEach(v);
+  if($("setModel"))$("setModel").value=state.currentModel}
+function saveSettings(){const s=state.settings;s.temp=parseFloat($("sTemp").value);s.top_p=parseFloat($("sTop").value);
+  s.num_ctx=parseInt($("sCtx").value);s.num_predict=parseInt($("sPred").value);
+  s.think=$("sThink").checked;s.autosave=$("sAutosave").checked;
+  s.injectMemory=$("sInjectMem").checked;s.autoSummarize=$("sAutoSum").checked;s.summarizeEvery=parseInt($("sSumEvery").value);
+  state.currentModel=$("setModel").value||state.currentModel;$("modelSel").value=state.currentModel;
+  localStorage.setItem("tavern_settings",JSON.stringify(s));renderTop();closeMask("settingsMask");toast("设置已保存")}
+
+/* ================= 对话 ================= */
+function autoGrow(){const t=$("input");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,160)+"px"}
+async function newChat(){
+  const c=state.currentChar;if(!c){openCharEdit(null);return}
+  state.currentChatId=null;state.messages=[];
+  if(c.first){state.messages=[{role:"assistant",content:c.first}]}
+  await renderChatList();renderMessages();
+  saveChatDebounced();
+}
+async function loadChat(id){
+  const c=state.currentChar;if(!c)return;
+  const d=await api("/api/chat_load?char="+encodeURIComponent(c.id)+"&id="+encodeURIComponent(id));
+  if(d&&!d.error){state.currentChatId=id;state.messages=d.messages||[];renderMessages();renderChatList();await loadMemory()}
+}
+function renderMessages(){
+  const c=state.currentChar,box=$("feedInner");
+  if(!state.messages.length){showEmpty();return}
+  box.innerHTML=state.messages.map((m,i)=>msgHTML(m,i,c)).join("");
+  $("feed").scrollTop=$("feed").scrollHeight;
+}
+function msgHTML(m,i,c){
+  const isU=m.role==="user";
+  const ava=isU?initial(state.persona.name):(c?.avatar?`<img src="${c.avatar}">`:initial(c?.name||"AI"));
+  const who=isU?esc(state.persona.name||"我"):esc(c?.name||"角色");
+  let think="";
+  if(m.thinking){think=`<details class="think" open><summary>思考过程</summary><div class="tx">${esc(m.thinking)}</div></details>`}
+  const meta=isU?"":`<div class="meta">${m.speed?`<span>${m.speed}</span>`:""}
+     ${m.truncated?`<button onclick="continueGenerate()" style="color:var(--primary)">继续生成</button>`:""}
+     <button onclick="regenerate(${i})">重新生成</button><button onclick="editMsg(${i})">编辑</button><button onclick="delMsg(${i})">删除</button></div>`;
+  return `<div class="msg ${isU?'user':''}"><div class="ava">${ava}</div>
+    <div class="col"><div class="who">${who}</div>${think}<div class="bubble">${esc(m.content||"")}${m.streaming?'<span class="caret"></span>':""}</div>${meta}</div></div>`;
+}
+function buildSystem(){
+  const c=state.currentChar;
+  const recent=state.messages.slice(-6).map(m=>m.content).join("\n")+$("input").value;
+  const lore=buildLoreText(recent);
+  let longTermMem="";
+  if(state.settings.injectMemory&&state.memory.entries.length){
+    const kw=recent.toLowerCase();
+    const hits=state.memory.entries.filter(e=>{
+      if(e.enabled===false)return false;
+      if(e.constant)return true;
+      const t=(e.content+" "+e.keywords).toLowerCase();
+      return t.split(/[,，\s]+/).some(k=>k.length>=2&&kw.includes(k));
+    }).slice(0,6);
+    if(hits.length)longTermMem="\n# 之前发生的事（长期记忆，必须遵循）\n"+hits.map(e=>"- "+e.content).join("\n")+"\n";
+  }
+  let s=`你正在与用户进行沉浸式角色扮演。你要扮演的角色是「${c.name}」，全程以${c.name}的第一人称回应，绝不跳出角色、不以作者或AI视角解释，不提及你是语言模型。\n`;
+  if(c.desc)s+=`\n# 角色设定\n${c.desc}\n`;
+  if(c.personality)s+=`\n# 性格特点\n${c.personality}\n`;
+  if(c.scene||c.scenario)s+=`\n# 当前场景\n${c.scene||c.scenario}\n`;
+  if(c.speechStyle)s+=`\n# 说话风格\n${c.speechStyle}\n`;
+  if(state.persona.desc||state.persona.name)s+=`\n# 你面对的人（${state.persona.name||"我"}）\n${state.persona.desc||state.persona.name||""}\n`;
+  if(lore)s+=`\n# 世界设定（必须严格遵循，不得与之矛盾）\n${lore}\n`;
+  s+=longTermMem;
+  if(c.example)s+=`\n# 对话风格示例\n${c.example.replace(/{{char}}/g,c.name).replace(/{{user}}/g,state.persona.name||"我")}\n`;
+  s+=`\n# 输出要求\n直接输出${c.name}的反应。可用 *动作/神态/环境* 描写增强画面感，台词自然、符合人设与当前情绪；推进剧情，不要重复用户的话，不要罗列要点。每次回复包含动作描写+对话，篇幅充实，细节丰富。`;
+  return s;
+}
+async function onSend(){
+  if(state.generating){state.abort&&state.abort.abort();return}
+  const c=state.currentChar;
+  const text=$("input").value.trim();
+  if(!c){toast("请先选择或新建角色");openCharLib();return}
+  if(!state.currentModel){toast("没有可用模型，请先启动模型服务");return}
+  if(!text)return;
+  if(!state.messages.length&&c.first){state.messages=[{role:"assistant",content:c.first}]}
+  state.messages.push({role:"user",content:text});
+  $("input").value="";autoGrow();
+  await streamGenerate();
+}
+async function streamGenerate(){
+  const c=state.currentChar;
+  const history=state.messages.filter(m=>m.content&&!m.streaming).map(m=>({role:m.role,content:m.content}));
+  const messages=[{role:"system",content:buildSystem()},...history];
+  const s=state.settings;
+  const payload={model:state.currentModel,messages,stream:true,think:s.think,
+    options:{temperature:s.temp,top_p:s.top_p,num_ctx:s.num_ctx,num_predict:s.num_predict}};
+  const aMsg={role:"assistant",content:"",thinking:"",streaming:true,truncated:false};
+  state.messages.push(aMsg);renderMessages();
+  state.generating=true;setSendBtn();
+  const ctrl=new AbortController();state.abort=ctrl;
+  let t0=Date.now();
+  try{
+    const r=await fetch(apiBase()+"/api/chat",{method:"POST",headers:authHeaders({"Content-Type":"application/json"}),body:JSON.stringify(payload),signal:ctrl.signal});
+    if(!r.ok){
+      let msg="连接失败";try{const j=await r.json();msg=j.error||msg}catch(e){}
+      aMsg.content="⚠️ "+msg;
+      aMsg.streaming=false;state.generating=false;state.abort=null;setSendBtn();renderMessages();saveChatDebounced();
+      return;
+    }
+    const reader=r.body.getReader();const dec=new TextDecoder();let buf="";
+    while(true){
+      const {done,value}=await reader.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      let idx;
+      while((idx=buf.indexOf("\n"))>=0){
+        const line=buf.slice(0,idx).trim();buf=buf.slice(idx+1);
+        if(!line)continue;let j;try{j=JSON.parse(line)}catch(_){continue}
+        if(j.error){aMsg.content=(aMsg.content?aMsg.content+"\n":"")+"⚠️ "+j.error}
+        if(j.message){if(j.message.thinking)aMsg.thinking+=j.message.thinking;if(j.message.content)aMsg.content+=j.message.content}
+        if(j.done){
+          aMsg.truncated=(j.done_reason==="length");
+          const sec=(Date.now()-t0)/1000;if(j.eval_count&&j.eval_duration){const sp=j.eval_count/(j.eval_duration/1e9);aMsg.speed=`${sp.toFixed(1)} tok/s · ${sec.toFixed(0)}s`;state.lastSpeed=aMsg.speed}
+        }
+        const last=document.querySelector("#feedInner .msg:last-child .bubble");
+        if(last){last.innerHTML=esc(aMsg.content)+'<span class="caret"></span>';
+          const tk=document.querySelector("#feedInner .msg:last-child .think .tx");
+          if(tk)tk.textContent=aMsg.thinking;
+          $("feed").scrollTop=$("feed").scrollHeight}
+      }
+    }
+  }catch(e){if(e.name!=="AbortError")aMsg.content=(aMsg.content||"")+"\n⚠️ 连接中断："+e.message}
+  aMsg.streaming=false;state.generating=false;state.abort=null;setSendBtn();
+  renderMessages();refreshPs();saveChatDebounced();
+  autoSummarizeIfNeeded();
+}
+async function continueGenerate(){
+  if(state.generating)return;
+  const last=state.messages[state.messages.length-1];
+  if(!last||last.role!=="assistant")return;
+  state.messages.push({role:"user",content:"（继续）"});
+  await streamGenerate();
+}
+function setSendBtn(){const b=$("sendBtn");b.textContent=state.generating?"停止":"发送";b.className="send"+(state.generating?" stop":"")}
+async function regenerate(i){state.messages=state.messages.slice(0,i);await streamGenerate()}
+function editMsg(i){const m=state.messages[i];const nv=prompt("修改这条内容：",m.content);if(nv!==null){m.content=nv;renderMessages();saveChatDebounced()}}
+function delMsg(i){state.messages.splice(i,1);renderMessages();saveChatDebounced()}
+
+/* ================= 自动保存 ================= */
+let saveTimer=null;
+function saveChatDebounced(){if(!state.settings.autosave)return;clearTimeout(saveTimer);saveTimer=setTimeout(saveChat,1200)}
+async function saveChat(){
+  const c=state.currentChar;if(!c||!state.messages.length)return;
+  const title=(state.messages.find(m=>m.role==="user")?.content||c.first||"对话").slice(0,24);
+  const d=await post("/api/chat/save",{id:state.currentChatId||undefined,charId:c.id,title,messages:state.messages});
+  if(!state.currentChatId){state.currentChatId=d.id;renderChatList()}
+}
+
+/* ================= 启动 ================= */
+loadConn();
+applyUrlToken();
+if(conn.url){
+  $("connUrl").value=conn.url;$("connPwd").value=conn.token;
+  doConnect();
+}
+</script>
+</body>
+</html>
